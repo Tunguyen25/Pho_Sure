@@ -129,9 +129,10 @@ window.PhoSure = window.PhoSure || {};
           emit("settings:change");
         }, function (e) { console.warn("[PhoSure] settings", e); });
 
-        fs.collection("menu").onSnapshot(function (snap) {
-          var o = {}; snap.forEach(function (d) { o[d.id] = d.data(); });
-          state.overrides = o; applyOverrides(); emit("menu:change");
+        // All price/availability changes live in ONE document (settings/menu.items) so a page view
+        // costs 2 reads (settings/site + settings/menu) instead of one read per dish.
+        fs.doc("settings/menu").onSnapshot(function (d) {
+          state.overrides = (d.exists && d.data().items) || {}; applyOverrides(); emit("menu:change");
         }, function (e) { console.warn("[PhoSure] menu", e); });
 
         auth.onAuthStateChanged(function (u) {
@@ -172,10 +173,12 @@ window.PhoSure = window.PhoSure || {};
       }),
       setOrdering: after(function (on) { return fs.doc("settings/site").set({ orderingEnabled: on, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); }),
       saveMenu: after(function (items) {
-        var b = fs.batch(); items.forEach(function (it) { b.set(fs.doc("menu/" + it.id), it.data, { merge: true }); }); return b.commit();
+        var patch = {}; items.forEach(function (it) { patch[it.id] = it.data; });
+        return fs.doc("settings/menu").set({ items: patch, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
       }),
       importMenu: after(function () {
-        var b = fs.batch(); P.menu.forEach(function (m) { b.set(fs.doc("menu/" + m.id), { price: m.price, soldOut: !!m.soldOut }, { merge: true }); }); return b.commit();
+        var patch = {}; P.menu.forEach(function (m) { patch[m.id] = { price: m.price, soldOut: !!m.soldOut }; });
+        return fs.doc("settings/menu").set({ items: patch }, { merge: true });
       }),
       listUsers: after(function () {
         return fs.collection("users").orderBy("email").limit(200).get().then(function (s) {

@@ -55,6 +55,8 @@ Ghi chú: đoạn `firebaseConfig` không phải mật khẩu, được phép c�
 | Nhân viên | Như khách hàng, thêm xem đơn hàng |
 | Quản trị | Mọi thứ: bật/tắt Order, sửa giá, báo hết món, đổi quyền |
 
+**Lưu giá:** mọi thay đổi giá/hết món nằm trong một document `settings/menu` (field `items`), nên mỗi lượt xem web chỉ tốn 2 lượt đọc Firestore (gói free ~25.000 lượt xem/ngày).
+
 **Thứ tự ưu tiên giá:** giá sửa trên trang Quản trị > Google Sheet (nếu có) > `menu-data.js`.
 
 ## Bật thanh toán online (sau này)
