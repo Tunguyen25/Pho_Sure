@@ -1,0 +1,44 @@
+rules_version = '2';
+// Pho Sure and Cafe: who can read/write what.
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function isStaff() { return signedIn() && role() in ['admin', 'staff']; }
+
+    // Site switches (ordering on/off). Everyone reads, only admins change.
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Price / availability overrides. Everyone reads, only admins change.
+    match /menu/{id} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && (!('price' in request.resource.data) || (request.resource.data.price is number && request.resource.data.price >= 0));
+    }
+
+    // Accounts. A new account can only start as "customer".
+    // Nobody can change their own role; only admins can change roles.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'customer';
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // Orders: only signed-in customers with a VERIFIED email, and only while ordering is on.
+    match /orders/{id} {
+      allow create: if signedIn()
+        && request.auth.token.email_verified == true
+        && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(db)/documents/settings/site).data.orderingEnabled == true;
+      allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isStaff();
+    }
+  }
+}

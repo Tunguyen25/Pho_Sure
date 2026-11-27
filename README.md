@@ -31,6 +31,32 @@ Sheet: https://docs.google.com/spreadsheets/d/1yQUoU6UwA5NRKXcdiRINlzrnAWmX-fMZ9
 
 **Tên miền riêng (sau này):** mua tên miền (vd. phosure.com, ~$10–15/năm ở Cloudflare/Namecheap), trỏ vào Netlify/GitHub Pages trong phần Custom domain. HTTPS miễn phí.
 
+## Tài khoản, phân quyền và trang quản trị
+Dùng **Firebase** (gói Spark miễn phí): đăng ký có xác thực email, đăng nhập, quên mật khẩu, phân quyền và lưu giá món.
+
+**Xem thử ngay (không cần Firebase):** mở web với `?demo=1`, ví dụ `https://tunguyen25.github.io/Pho_Sure/?demo=1`.
+Ở chế độ demo, tài khoản đầu tiên tạo trong trình duyệt sẽ là Quản trị, email xác thực được giả lập, và mọi dữ liệu chỉ lưu trong trình duyệt đó.
+
+**Kích hoạt thật (khoảng 10 phút, làm 1 lần):**
+1. Vào https://console.firebase.google.com > Add project > đặt tên `pho-sure` (có thể tắt Google Analytics).
+2. Build > **Authentication** > Get started > bật **Email/Password**. Mục Settings > Authorized domains: thêm `tunguyen25.github.io`.
+3. Build > **Firestore Database** > Create database > chọn vùng `us-central` > Production mode.
+4. Firestore > tab **Rules**: dán nội dung file `firestore.rules` > Publish.
+5. Project settings (bánh răng) > Your apps > biểu tượng `</>` (Web) > Register app. Copy đoạn `firebaseConfig` và dán vào `firebase:` trong `assets/js/config.js` (hoặc gửi cho Claude).
+6. Lên web, tạo tài khoản của anh và xác thực email.
+7. Cấp quyền Quản trị đầu tiên: Firestore > collection `users` > mở document có email của anh > sửa `role` thành `admin`. Từ đó trở đi anh đổi quyền người khác ngay trên web (Quản trị > Tài khoản).
+
+Ghi chú: đoạn `firebaseConfig` không phải mật khẩu, được phép công khai. Bảo mật thật nằm ở `firestore.rules`, ví dụ: khách không tự nâng quyền được, chỉ tài khoản đã xác thực email mới tạo đơn được, chỉ admin sửa giá được.
+
+**Phân quyền:**
+| Quyền | Làm được |
+|---|---|
+| Khách hàng | Đặt món (khi Order đang bật và email đã xác thực) |
+| Nhân viên | Như khách hàng, thêm xem đơn hàng |
+| Quản trị | Mọi thứ: bật/tắt Order, sửa giá, báo hết món, đổi quyền |
+
+**Thứ tự ưu tiên giá:** giá sửa trên trang Quản trị > Google Sheet (nếu có) > `menu-data.js`.
+
 ## Bật thanh toán online (sau này)
 Hiện tại `payments.provider = "demo"`: khách thấy toàn bộ quy trình đặt món nhưng chưa có tiền nào được trừ và bếp chưa nhận đơn.
 - **Stripe:** xem `api/create-checkout-session.example.js` (cần host có serverless như Netlify/Vercel).

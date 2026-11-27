@@ -50,7 +50,11 @@
         <button type="button" id="lang-en" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" id="lang-vi" data-lang="vi" aria-pressed="false">VI</button>
       </div>
-      <button type="button" class="cart-btn" id="open-cart" aria-label="Open order">
+      <button type="button" class="acct-btn" id="acct-btn" hidden aria-label="Account">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>
+        <span id="acct-label" data-i18n="acct.signin">Sign in</span>
+      </button>
+      <button type="button" class="cart-btn" id="open-cart" data-order-ui aria-label="Open order">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.4 10.2A2 2 0 0 1 16.6 21H7.4a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>
         <span class="cart-label" data-i18n="cta.order">Order pickup</span>
         <span class="cart-count" id="cart-count" hidden>0</span>
@@ -71,7 +75,8 @@
         <p class="hero-lede load-in" style="--d:3" data-i18n="hero.lede">Phở, hủ tiếu, bún bò Huế, cơm tấm and comforting Vietnamese plates, served hot on Huebner Road.</p>
         <div class="hero-ctas load-in" style="--d:4">
           <a class="btn btn-gold" href="#menu" data-i18n="cta.menu">See the menu</a>
-          <button type="button" class="btn btn-ghost" data-open-cart data-i18n="cta.order">Order pickup</button>
+          <button type="button" class="btn btn-ghost" data-open-cart data-order-ui data-i18n="cta.order">Order pickup</button>
+          <a class="btn btn-ghost" href="#visit" data-no-order-ui data-i18n="cta.visit">Plan your visit</a>
         </div>
         <a class="hero-address load-in" style="--d:5" href="#visit">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
@@ -222,7 +227,7 @@
   </section>
 
   <!-- ORDER BAND -->
-  <section class="order-band" aria-labelledby="order-title">
+  <section class="order-band" data-order-ui aria-labelledby="order-title">
     <div class="wrap order-band-inner reveal">
       <div>
         <h2 id="order-title" data-i18n="band.title">Hungry? Order ahead and skip the wait.</h2>
@@ -320,6 +325,28 @@
   </div>
 </aside>
 
+<!-- ACCOUNT -->
+<div class="modal" id="acct-modal" hidden role="dialog" aria-modal="true" aria-labelledby="acct-title">
+  <div class="modal-card">
+    <button type="button" class="icon-btn modal-close" data-close-acct aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="acct-view"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="admin" id="admin" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
+  <div class="admin-top">
+    <div class="wrap admin-top-inner">
+      <h2 id="admin-title" data-i18n="adm.title">Admin</h2>
+      <div class="admin-tabs" id="admin-tabs" role="tablist"></div>
+      <button type="button" class="icon-btn" id="admin-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="wrap admin-body" id="admin-body"></div>
+</div>
+
+<div class="demo-bar" id="demo-bar" hidden><strong data-i18n="demo.t">Demo mode</strong> <span data-i18n="demo.d">Accounts and changes are saved in this browser only.</span></div>
+
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <button type="button" class="icon-btn lb-close" id="lb-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -334,8 +361,10 @@
 <script src="assets/js/menu-data.js"></script>
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/sheet-sync.js"></script>
+<script src="assets/js/backend.js"></script>
 <script src="assets/js/cart.js"></script>
 <script src="assets/js/payments.js"></script>
+<script src="assets/js/accounts.js"></script>
 <script src="assets/js/app.js"></script>
 <!--BODY-END-->
 </body>

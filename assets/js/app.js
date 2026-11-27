@@ -24,8 +24,14 @@
     }).join("");
   }
 
+  var B = P.backend;
+  function orderingOn() { return !!B.state.settings.orderingEnabled; }
+  // Accounts connected: must be signed in with a verified email. No accounts: anyone (demo cart).
+  function mayOrder() { return orderingOn() && (B.state.mode === "none" || B.canOrder); }
+
   function addBtn(m) {
-    if (!C.ordering.enabled) return "";
+    if (!orderingOn()) return "";
+    if (!m.soldOut && !mayOrder()) return '<button type="button" class="add-btn need-login" data-need-login>' + t(B.state.user ? "menu.verifyToOrder" : "menu.signinToOrder") + "</button>";
     if (m.soldOut) return '<button type="button" class="add-btn" disabled>' + t("menu.out") + "</button>";
     return '<button type="button" class="add-btn" data-add="' + m.id + '" aria-label="' + esc(t("menu.add") + " " + m.name) + '">+ ' + t("menu.add") + "</button>";
   }
@@ -43,7 +49,7 @@
 
   function renderMenu() {
     var html = P.categories.map(function (c) {
-      var items = P.menu.filter(function (m) { return m.cat === c.id; });
+      var items = P.menu.filter(function (m) { return m.cat === c.id && !m.hidden; });
       if (!items.length) return "";
       return '<section class="menu-group" data-group="' + c.id + '"' + (activeCat !== "all" && activeCat !== c.id ? " hidden" : "") + ">" +
         '<div class="group-head"><h3>' + esc(c.vi) + '</h3><span class="group-en">' + esc(c.en) + '</span><span class="rule"></span></div>' +
@@ -159,6 +165,8 @@
   /* ---------- cart drawer ---------- */
   var drawer, scrim, lastFocus;
   function openCart() {
+    if (!orderingOn()) return;
+    if (!mayOrder()) { P.accountUI.open(); return; }
     lastFocus = document.activeElement;
     showStep("cart");
     scrim.hidden = false; requestAnimationFrame(function () { scrim.classList.add("show"); drawer.classList.add("open"); });
@@ -232,9 +240,10 @@
       totals: P.cart.totals(), createdAt: new Date().toISOString()
     };
     var btn = $("#place-order"); btn.disabled = true; btn.textContent = "…";
-    P.payments.submit(order).then(function (res) {
+    var send = B.state.mode !== "none" && payment === "pickup" ? B.placeOrder(order) : P.payments.submit(order);
+    send.then(function (res) {
       $("#order-ref").textContent = "#" + res.ref;
-      $("#done-msg").textContent = res.status === "demo" ? t("done.demo") : t("done.pickup", { t: order.pickupLabel });
+      $("#done-msg").textContent = res.status === "demo" ? t("done.demo") : res.status === "received" ? t("done.received", { t: order.pickupLabel }) : t("done.pickup", { t: order.pickupLabel });
       $("#done-list").innerHTML = order.lines.map(function (l) { return "<li><span>" + l.qty + " × " + esc(l.name) + "</span><span>" + P.money(l.qty * l.price) + "</span></li>"; }).join("") +
         '<li class="total"><span>' + t("cart.total") + "</span><span>" + P.money(order.totals.total) + "</span></li>";
       showStep("done"); P.cart.clear();
@@ -243,8 +252,20 @@
     }).then(function () { btn.disabled = false; btn.textContent = t("co.place"); });
   }
 
+  function applyOrderingUI() {
+    var on = orderingOn();
+    $$("[data-order-ui]").forEach(function (el) { el.hidden = !on; });
+    $$("[data-no-order-ui]").forEach(function (el) { el.hidden = on; });
+    if ((!on || !mayOrder()) && drawer && drawer.classList.contains("open")) closeCart();
+  }
+  function prefill() {
+    var u = B.state.user; if (!u) return;
+    var n = $("#co-name"); if (n && !n.value && u.name) n.value = u.name;
+  }
+
   /* ---------- toast ---------- */
   var toastTimer;
+  P.toast = function (m) { toast(m); };
   function toast(msg) { var el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200); }
 
   /* ---------- reveal: only hide things that start below the fold ---------- */
@@ -269,7 +290,7 @@
     renderAll(); renderGallery(); setupMap(); setupReveal();
     $("#year").textContent = new Date().getFullYear();
 
-    if (!C.ordering.enabled) $$("[data-open-cart], #open-cart, .order-band").forEach(function (el) { el.hidden = true; });
+    applyOrderingUI();
 
     document.addEventListener("click", function (e) {
       var el = e.target.closest("[data-add],[data-inc],[data-dec],[data-tip],[data-cat],[data-open-cart],[data-close-cart],[data-filter-link],[data-zoom],[data-gi],[data-lang]");
@@ -311,12 +332,15 @@
 
     document.addEventListener("cart:change", renderCart);
     document.addEventListener("lang:change", function () { renderAll(); P.i18n.apply(); });
+    ["auth:change", "settings:change", "menu:change"].forEach(function (ev) {
+      document.addEventListener(ev, function () { renderAll(); applyOrderingUI(); prefill(); });
+    });
 
     var header = $(".site-header");
     window.addEventListener("scroll", function () { header.classList.toggle("scrolled", window.scrollY > 8); }, { passive: true });
 
     // Pull live prices from Google Sheets (if configured) and re-render.
-    P.sheetSync.load().then(function (n) { if (n) { renderAll(); } });
+    P.sheetSync.load().then(function (n) { if (n) { P.applyMenuOverrides(); renderAll(); } });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

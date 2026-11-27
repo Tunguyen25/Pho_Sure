@@ -52,12 +52,25 @@ PhoSure.config = {
   },
 
   ordering: {
-    enabled: true,           // shows the cart and "Order pickup" buttons
+    // Default only. Once accounts are connected (firebase below), the admin turns ordering
+    // on/off from the Admin panel and that switch wins over this value.
+    enabled: false,          // false = no cart, no "Order" buttons anywhere on the site
     mode: "pickup",          // "pickup" now; "delivery" can be added later
     taxRate: 0.0825,         // San Antonio combined sales tax on prepared food
     tipOptions: [0, 0.10, 0.15, 0.20],
     prepMinutes: 20          // earliest pickup = now + prepMinutes
   },
+
+  // Accounts, roles and admin panel (Firebase, free Spark plan). Paste the web app config
+  // from Firebase console > Project settings > Your apps. null = accounts are off.
+  // Add "?demo=1" to the site URL to try the whole account/admin flow with data kept in your browser only.
+  firebase: null,
+  /* firebase: {
+    apiKey: "...",
+    authDomain: "pho-sure.firebaseapp.com",
+    projectId: "pho-sure",
+    appId: "..."
+  }, */
 
   payments: {
     // "demo"   = no money moves; the order is confirmed on screen only (current state)
