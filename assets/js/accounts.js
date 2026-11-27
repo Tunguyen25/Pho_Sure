@@ -201,7 +201,8 @@
           var when = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate() : new Date(o.createdAt || Date.now());
           return '<li class="order"><div class="order-top"><strong>#' + esc(o.id) + "</strong><span>" + esc(o.customer && o.customer.name) + " · " + esc(o.customer && o.customer.phone) + '</span><span class="muted">' + when.toLocaleString() + "</span></div>" +
             '<div class="muted">' + t("co.time") + ": " + esc(o.pickupLabel || "") + (o.notes ? " · " + esc(o.notes) : "") + "</div>" +
-            "<div>" + (o.lines || []).map(function (l) { return l.qty + "× " + esc(l.name); }).join(", ") + ' · <strong>' + P.money((o.totals && o.totals.total) || 0) + "</strong></div></li>";
+            "<ul class=\"order-lines\">" + (o.lines || []).map(function (l) { return "<li>" + l.qty + "× " + esc(l.name) + (l.note ? ' <em class="line-note">' + esc(l.noteVi || l.note) + "</em>" : "") + "</li>"; }).join("") + "</ul>" +
+            (o.notes ? '<p class="muted">' + esc(o.notes) + "</p>" : "") + '<div><strong>' + P.money((o.totals && o.totals.total) || 0) + "</strong></div></li>";
         }).join("") + "</ul>" : '<p class="muted">' + t("adm.noOrders") + "</p>";
       }).catch(function (er) { $("#orders-list").textContent = errMsg(er); });
     }

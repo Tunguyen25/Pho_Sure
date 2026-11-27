@@ -184,6 +184,31 @@
     $("#step-cart").hidden = s !== "cart"; $("#step-checkout").hidden = s !== "checkout"; $("#step-done").hidden = s !== "done";
   }
 
+  var openNotes = {};
+  function noteParts(note) { return String(note || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean); }
+  function chipLabel(q) { return P.i18n.lang === "vi" ? q.vi : q.en; }
+  function chipOn(note, q) {
+    var have = noteParts(note).map(function (s) { return s.toLowerCase(); });
+    return have.indexOf(q.vi.toLowerCase()) > -1 || have.indexOf(q.en.toLowerCase()) > -1;
+  }
+  // Quick notes picked in English are also saved in Vietnamese for the kitchen.
+  function kitchenNote(note) {
+    return noteParts(note).map(function (s) {
+      var q = P.quickNotes.find(function (x) { return x.en.toLowerCase() === s.toLowerCase(); });
+      return q ? q.vi : s;
+    }).join(", ");
+  }
+  function noteBlock(l) {
+    if (!l.note && !openNotes[l.key]) {
+      return '<div class="cl-note"><button type="button" class="note-toggle" data-open-note="' + l.key + '">+ ' + t("cart.addNote") + "</button></div>";
+    }
+    return '<div class="cl-note note-field"><label class="sr-only" for="note-' + l.key + '">' + t("cart.noteFor", { d: esc(l.item.name) }) + "</label>" +
+      '<input id="note-' + l.key + '" data-note="' + l.key + '" maxlength="160" value="' + esc(l.note) + '" placeholder="' + esc(t("cart.notePh")) + '" autocomplete="off">' +
+      '<div class="chips">' + P.quickNotes.map(function (q, i) {
+        return '<button type="button" class="chip" data-chip="' + i + '" data-key="' + l.key + '" aria-pressed="' + chipOn(l.note, q) + '">' + esc(chipLabel(q)) + "</button>";
+      }).join("") + "</div></div>";
+  }
+
   function renderCart() {
     var lines = P.cart.lines(), n = P.cart.count(), tt = P.cart.totals();
     var cc = $("#cart-count"); cc.textContent = n; cc.hidden = n === 0;
@@ -192,7 +217,8 @@
     $("#cart-list").innerHTML = lines.map(function (l) {
       return '<li class="cart-line"><img src="' + imgFor(l.item) + '" alt="">' +
         '<div><div class="cl-name">' + (l.item.no ? String(l.item.no).padStart(2, "0") + " · " : "") + esc(l.item.name) + '</div><div class="cl-price">' + (l.qty > 1 ? l.qty + " × " + P.money(l.item.price) + " = " : "") + P.money(l.total) + "</div></div>" +
-        '<div class="stepper"><button type="button" data-dec="' + l.id + '" aria-label="Remove one">−</button><span>' + l.qty + '</span><button type="button" data-inc="' + l.id + '" aria-label="Add one">+</button></div></li>';
+        '<div class="stepper"><button type="button" data-dec="' + l.key + '" aria-label="Remove one">−</button><span>' + l.qty + '</span><button type="button" data-inc="' + l.key + '" aria-label="Add one">+</button></div>' +
+        noteBlock(l) + "</li>";
     }).join("");
     $("#tip-options").innerHTML = C.ordering.tipOptions.map(function (p) {
       return '<button type="button" data-tip="' + p + '" aria-pressed="' + (Math.abs(P.cart.tip - p) < 1e-6) + '">' + (p ? Math.round(p * 100) + "%" : "—") + "</button>";
@@ -236,7 +262,7 @@
       customer: { name: name.value.trim(), phone: phone.value.trim() },
       pickup: timeSel.value, pickupLabel: timeSel.options[timeSel.selectedIndex].text,
       notes: $("#co-notes").value.trim(), payment: payment,
-      lines: P.cart.lines().map(function (l) { return { id: l.id, name: l.item.name, qty: l.qty, price: l.item.price }; }),
+      lines: P.cart.lines().map(function (l) { return { id: l.id, name: l.item.name, qty: l.qty, price: l.item.price, note: l.note.trim(), noteVi: kitchenNote(l.note) }; }),
       totals: P.cart.totals(), createdAt: new Date().toISOString()
     };
     var btn = $("#place-order"); btn.disabled = true; btn.textContent = "…";
@@ -244,7 +270,7 @@
     send.then(function (res) {
       $("#order-ref").textContent = "#" + res.ref;
       $("#done-msg").textContent = res.status === "demo" ? t("done.demo") : res.status === "received" ? t("done.received", { t: order.pickupLabel }) : t("done.pickup", { t: order.pickupLabel });
-      $("#done-list").innerHTML = order.lines.map(function (l) { return "<li><span>" + l.qty + " × " + esc(l.name) + "</span><span>" + P.money(l.qty * l.price) + "</span></li>"; }).join("") +
+      $("#done-list").innerHTML = order.lines.map(function (l) { return "<li><span>" + l.qty + " × " + esc(l.name) + (l.note ? '<small class="line-note">' + esc(l.note) + "</small>" : "") + "</span><span>" + P.money(l.qty * l.price) + "</span></li>"; }).join("") +
         '<li class="total"><span>' + t("cart.total") + "</span><span>" + P.money(order.totals.total) + "</span></li>";
       showStep("done"); P.cart.clear();
     }).catch(function () {
@@ -293,7 +319,7 @@
     applyOrderingUI();
 
     document.addEventListener("click", function (e) {
-      var el = e.target.closest("[data-add],[data-inc],[data-dec],[data-tip],[data-cat],[data-open-cart],[data-close-cart],[data-filter-link],[data-zoom],[data-gi],[data-lang]");
+      var el = e.target.closest("[data-add],[data-inc],[data-dec],[data-open-note],[data-chip],[data-tip],[data-cat],[data-open-cart],[data-close-cart],[data-filter-link],[data-zoom],[data-gi],[data-lang]");
       if (!el) return;
       if (el.dataset.add) {
         P.cart.add(el.dataset.add);
@@ -302,8 +328,22 @@
         setTimeout(function () { el.classList.remove("added"); el.textContent = "+ " + t("menu.add"); }, 1400);
         var cb = $("#open-cart"); cb.classList.remove("bump"); cb.offsetWidth; cb.classList.add("bump");
         toast(m.name + " " + t("cart.addedToast"));
-      } else if (el.dataset.inc) { var l = P.cart.lines().find(function (x) { return x.id === el.dataset.inc; }); P.cart.set(el.dataset.inc, (l ? l.qty : 0) + 1); }
-      else if (el.dataset.dec) { var l2 = P.cart.lines().find(function (x) { return x.id === el.dataset.dec; }); P.cart.set(el.dataset.dec, (l2 ? l2.qty : 1) - 1); }
+      } else if (el.dataset.inc || el.dataset.dec) {
+        var k = el.dataset.inc || el.dataset.dec, ln = P.cart.lines().find(function (x) { return x.key === k; });
+        if (ln) P.cart.setQty(k, ln.qty + (el.dataset.inc ? 1 : -1));
+      } else if (el.dataset.openNote) {
+        openNotes[el.dataset.openNote] = true; renderCart();
+        var inp = document.getElementById("note-" + el.dataset.openNote); if (inp) inp.focus();
+      } else if (el.dataset.chip) {
+        var q = P.quickNotes[+el.dataset.chip], key = el.dataset.key;
+        var cur = P.cart.lines().find(function (x) { return x.key === key; }); if (!q || !cur) return;
+        var parts = noteParts(cur.note), on = chipOn(cur.note, q);
+        parts = on ? parts.filter(function (s) { var v = s.toLowerCase(); return v !== q.vi.toLowerCase() && v !== q.en.toLowerCase(); }) : parts.concat(chipLabel(q));
+        var val = parts.join(", ");
+        P.cart.setNote(key, val);
+        var box = document.getElementById("note-" + key); if (box) box.value = val;
+        el.setAttribute("aria-pressed", String(!on));
+      }
       else if (el.dataset.tip) P.cart.setTip(parseFloat(el.dataset.tip));
       else if (el.dataset.cat) selectCat(el.dataset.cat);
       else if (el.hasAttribute("data-open-cart")) openCart();
@@ -331,6 +371,11 @@
     });
 
     document.addEventListener("cart:change", renderCart);
+    $("#cart-list").addEventListener("input", function (e) {
+      var key = e.target.dataset && e.target.dataset.note; if (!key) return;
+      P.cart.setNote(key, e.target.value);
+      $$('.chip[data-key="' + key + '"]').forEach(function (c) { c.setAttribute("aria-pressed", String(chipOn(e.target.value, P.quickNotes[+c.dataset.chip]))); });
+    });
     document.addEventListener("lang:change", function () { renderAll(); P.i18n.apply(); });
     ["auth:change", "settings:change", "menu:change"].forEach(function (ev) {
       document.addEventListener(ev, function () { renderAll(); applyOrderingUI(); prefill(); });
