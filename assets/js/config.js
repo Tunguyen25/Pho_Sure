@@ -64,13 +64,14 @@ PhoSure.config = {
   // Accounts, roles and admin panel (Firebase, free Spark plan). Paste the web app config
   // from Firebase console > Project settings > Your apps. null = accounts are off.
   // Add "?demo=1" to the site URL to try the whole account/admin flow with data kept in your browser only.
-  firebase: null,
-  /* firebase: {
-    apiKey: "...",
-    authDomain: "pho-sure.firebaseapp.com",
-    projectId: "pho-sure",
-    appId: "..."
-  }, */
+  firebase: {
+    apiKey: "AIzaSyCeAFuQ4zCfQ4XxRMASvt5RFi9axTxdyP8",
+    authDomain: "pho-sure-11170.firebaseapp.com",
+    projectId: "pho-sure-11170",
+    storageBucket: "pho-sure-11170.firebasestorage.app",
+    messagingSenderId: "196837204664",
+    appId: "1:196837204664:web:c5dc301f9433c73b46ca4d"
+  },
 
   payments: {
     // "demo"   = no money moves; the order is confirmed on screen only (current state)
