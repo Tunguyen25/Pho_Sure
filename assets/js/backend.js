@@ -44,12 +44,18 @@ window.PhoSure = window.PhoSure || {};
   });
   P.backend = api;
 
+  // Same shape for orders from either backend: `at` is a Date, `ref` the short order number.
+  function normOrder(o) {
+    var c = o.createdAt, at = c && c.toDate ? c.toDate() : new Date(c || 0);
+    return Object.assign({}, o, { at: at, ref: o.id });
+  }
+
   /* ------------------------------------------------------------------ none */
   function noneBackend() {
     state.mode = "none";
     var no = function () { return Promise.reject(new Error("Accounts are not set up yet.")); };
     return { ready: Promise.resolve(), signUp: no, signIn: no, signOut: no, resetPassword: no, resendVerification: no,
-      refreshUser: no, setOrdering: no, saveMenu: no, listUsers: no, setRole: no, placeOrder: no, listOrders: no, importMenu: no };
+      refreshUser: no, setOrdering: no, saveMenu: no, listUsers: no, setRole: no, placeOrder: no, listOrders: no, importMenu: no, queryOrders: no, seedSampleOrders: no, clearSampleOrders: no };
   }
 
   /* ------------------------------------------------------------------ demo */
@@ -71,7 +77,8 @@ window.PhoSure = window.PhoSure || {};
       applyOverrides();
       emit("auth:change"); emit("settings:change"); emit("menu:change");
     }
-    setTimeout(syncState, 0);
+    // Wait until every script has loaded so all listeners hear the first auth/settings events.
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncState); else setTimeout(syncState, 0);
 
     return {
       ready: Promise.resolve(),
@@ -103,10 +110,18 @@ window.PhoSure = window.PhoSure || {};
       setRole: function (uid, role) { if (state.role !== "admin") return fail("permission-denied"); db.users[uid].role = role; save(); syncState(); return wait(); },
       placeOrder: function (order) {
         var id = "PS-" + Date.now().toString(36).slice(-5).toUpperCase();
-        db.orders.unshift(Object.assign({ id: id, uid: state.user.uid, status: "new" }, order)); db.orders = db.orders.slice(0, 50); save();
+        db.orders.unshift(Object.assign({ id: id, uid: state.user.uid, status: "new" }, order)); db.orders = db.orders.slice(0, 3000); save();
         return wait({ status: "received", ref: id });
       },
-      listOrders: function () { return wait(db.orders.slice()); }
+      listOrders: function () { return wait(db.orders.slice(0, 50)); },
+      // { from: Date, limit, after } -> { items: newest first, cursor }. Cursor = index into the filtered list.
+      queryOrders: function (q) {
+        var all = db.orders.map(normOrder).filter(function (o) { return o.at >= q.from; }).sort(function (a, b) { return b.at - a.at; });
+        var start = q.after || 0, items = all.slice(start, start + (q.limit || 50));
+        return wait({ items: items, cursor: start + items.length < all.length ? start + items.length : null });
+      },
+      seedSampleOrders: function (list) { db.orders = db.orders.filter(function (o) { return !o.sample; }).concat(list).slice(0, 3000); save(); return wait(); },
+      clearSampleOrders: function () { db.orders = db.orders.filter(function (o) { return !o.sample; }); save(); return wait(); }
     };
   }
 
@@ -190,6 +205,17 @@ window.PhoSure = window.PhoSure || {};
         var data = Object.assign({}, order, { uid: auth.currentUser.uid, email: auth.currentUser.email, status: "new", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         return fs.collection("orders").add(data).then(function (r) { return { status: "received", ref: r.id.slice(0, 6).toUpperCase() }; });
       }),
+      queryOrders: after(function (q) {
+        var ref = fs.collection("orders").where("createdAt", ">=", q.from).orderBy("createdAt", "desc");
+        if (q.after) ref = ref.startAfter(q.after);
+        var lim = q.limit || 50;
+        return ref.limit(lim).get().then(function (s) {
+          var items = []; s.forEach(function (d) { items.push(normOrder(Object.assign({ id: d.id.slice(0, 6).toUpperCase() }, d.data()))); });
+          return { items: items, cursor: s.size === lim ? s.docs[s.docs.length - 1] : null };
+        });
+      }),
+      seedSampleOrders: function () { return Promise.reject(new Error("demo only")); },
+      clearSampleOrders: function () { return Promise.reject(new Error("demo only")); },
       listOrders: after(function () {
         return fs.collection("orders").orderBy("createdAt", "desc").limit(50).get().then(function (s) {
           var out = []; s.forEach(function (d) { out.push(Object.assign({ id: d.id.slice(0, 6).toUpperCase() }, d.data())); }); return out;

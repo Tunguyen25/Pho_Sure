@@ -64,3 +64,11 @@ Hiện tại `payments.provider = "demo"`: khách thấy toàn bộ quy trình �
 - **Stripe:** xem `api/create-checkout-session.example.js` (cần host có serverless như Netlify/Vercel).
 - **Square / Clover / Toast:** nếu quán dùng POS này, có thể nối thẳng đơn hàng vào máy POS.
 - Gửi đơn cho bếp: có thể dùng Google Apps Script ghi đơn vào Google Sheet + gửi SMS/email.
+
+## Doanh thu và lịch sử đơn (Quản trị)
+
+- Tab **Doanh thu** (chỉ quản trị): tiền món, số đơn, trung bình mỗi đơn, số món đã bán (so với kỳ trước), biểu đồ theo ngày/tháng, món bán chạy, giờ đông khách, theo thứ, và tổng thu (thuế, tip). Ngày giờ tính theo giờ San Antonio.
+- Tab **Lịch sử đơn**: quản trị xem mọi khoảng thời gian, tìm theo tên/số điện thoại/mã đơn và tải file CSV (mở bằng Excel/Google Sheets). Nhân viên chỉ thấy đơn hôm nay.
+- Đơn đã hủy hoặc chưa thanh toán không được tính vào doanh thu.
+- Mỗi lần mở tab Doanh thu, web đọc các đơn trong kỳ đang xem và kỳ trước đó (mỗi đơn = 1 lượt đọc Firestore). Gói miễn phí cho 50.000 lượt đọc/ngày, đủ dùng lúc đầu. Khi quán đông, nên chuyển sang bảng tổng hợp theo ngày bằng Cloud Functions.
+- Bản demo (`?demo=1`) có nút **Tạo dữ liệu mẫu** để xem thử biểu đồ.

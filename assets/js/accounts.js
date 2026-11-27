@@ -140,12 +140,13 @@
   }
 
   /* ============================== admin =============================== */
-  var adm, tab = "ordering", dirty = {};
+  var adm, tab = "stats", dirty = {};
 
   function tabs() {
     var list = [];
-    if (B.isAdmin) list.push(["ordering", t("adm.tOrdering")], ["menu", t("adm.tMenu")], ["users", t("adm.tUsers")]);
-    if (B.isStaff) list.push(["orders", t("adm.tOrders")]);
+    if (B.isAdmin) list.push(["stats", t("adm.tStats")]);
+    if (B.isStaff) list.push(["orders", t(B.isAdmin ? "adm.tHistory" : "adm.tOrders")]);
+    if (B.isAdmin) list.push(["menu", t("adm.tMenu")], ["ordering", t("adm.tOrdering")], ["users", t("adm.tUsers")]);
     return list;
   }
   function openAdmin() {
@@ -194,6 +195,10 @@
               ROLES.map(function (r) { return '<option value="' + r + '"' + (r === u.role ? " selected" : "") + ">" + t("role." + r) + "</option>"; }).join("") + "</select></td></tr>";
           }).join("") + "</tbody></table></div>";
       }).catch(function (er) { $("#users-list").textContent = errMsg(er); });
+    } else if (tab === "stats") {
+      P.adminStats.renderStats(body);
+    } else if (tab === "orders" && P.adminStats) {
+      P.adminStats.renderHistory(body);
     } else if (tab === "orders") {
       body.innerHTML = '<section class="adm-card"><h3>' + t("adm.ordersT") + '</h3><div id="orders-list" class="muted">' + t("adm.loading") + "</div></section>";
       B.listOrders().then(function (os) {
@@ -256,6 +261,7 @@
   document.addEventListener("settings:change", function () { if (tab === "ordering") renderAdmin(); });
   document.addEventListener("lang:change", function () { updateHeader(); if (modal && !modal.hidden) render(); renderAdmin(); });
 
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", updateHeader); else updateHeader();
   P.accountUI = { open: open, close: close, updateHeader: updateHeader };
   P.adminUI = { open: openAdmin };
 })();
