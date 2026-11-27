@@ -1,0 +1,71 @@
+/* Pho Sure and Cafe: site settings.
+   Edit this file to update business info without touching the layout code. */
+window.PhoSure = window.PhoSure || {};
+
+PhoSure.config = {
+  name: "Pho Sure and Cafe",
+  address: {
+    street: "8822 Huebner Rd",
+    city: "San Antonio",
+    region: "TX",
+    zip: "78245",
+    country: "US"
+  },
+  timezone: "America/Chicago",
+
+  // Phone number, e.g. "(210) 555-0123". null hides the phone row.
+  phone: null,
+
+  // Before the grand opening the site shows an "Opening soon" badge instead of "Open now".
+  // After opening day, set status to "open".
+  opening: {
+    status: "soon",
+    label: { en: "Grand opening mid–late December 2026", vi: "Khai trương giữa – cuối tháng 12/2026" }
+  },
+
+  // Opening hours. 0 = Sunday ... 6 = Saturday, 24h "HH:MM", null = closed.
+  hours: {
+    0: null,
+    1: ["10:30", "20:30"],
+    2: ["10:30", "20:30"],
+    3: ["10:30", "20:30"],
+    4: ["10:30", "20:30"],
+    5: ["10:30", "20:30"],
+    6: ["10:30", "20:30"]
+  },
+
+  // Menu prices are managed in Google Sheets (tab "Menu").
+  // Sheet: https://docs.google.com/spreadsheets/d/1yQUoU6UwA5NRKXcdiRINlzrnAWmX-fMZ9ylCS1aiOdQ/edit
+  // TODO(owner): File > Share > Publish to web > tab "Menu" > CSV, then paste that link here.
+  // While this is null (or the sheet can't be reached) the site uses menu-data.js as-is.
+  menuSheetCsvUrl: null,
+
+  social: {
+    facebook: "https://www.facebook.com/profile.php?id=61596758137946",
+    instagram: "https://www.instagram.com/pho.sure.and.cafe/"
+  },
+
+  maps: {
+    google: "https://www.google.com/maps/search/?api=1&query=8822+Huebner+Rd+San+Antonio+TX+78245",
+    apple: "https://maps.apple.com/?address=8822+Huebner+Rd,San+Antonio,TX+78245&q=Pho+Sure+and+Cafe",
+    embed: "https://www.google.com/maps?q=8822+Huebner+Rd,+San+Antonio,+TX+78245&output=embed"
+  },
+
+  ordering: {
+    enabled: true,           // shows the cart and "Order pickup" buttons
+    mode: "pickup",          // "pickup" now; "delivery" can be added later
+    taxRate: 0.0825,         // San Antonio combined sales tax on prepared food
+    tipOptions: [0, 0.10, 0.15, 0.20],
+    prepMinutes: 20          // earliest pickup = now + prepMinutes
+  },
+
+  payments: {
+    // "demo"   = no money moves; the order is confirmed on screen only (current state)
+    // "stripe" = redirects to Stripe Checkout through your serverless endpoint (see /api)
+    // "square" = Square Web Payments SDK (stub in payments.js)
+    provider: "demo",
+    allowPayAtPickup: true,
+    stripe: { endpoint: "/api/create-checkout-session" },
+    square: { applicationId: "", locationId: "" }
+  }
+};
