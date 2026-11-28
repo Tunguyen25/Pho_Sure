@@ -6,6 +6,9 @@
   var IMG = "assets/img/";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var imgFor = function (m) { return m.img ? IMG + m.img + ".jpg" : IMG + "hero-pho.jpg"; };
+  // Dishes that also have a large original photo (name-lg.jpg) for the zoom view.
+  var HD = {"banh-canh-ga": 1, "banh-canh-gio-heo": 1, "bo-kho": 1, "bun-thit-nuong": 1, "bun-tom-thit-nuong": 1, "ca-ri-ga": 1, "canh-ga": 1, "cha-gio": 1, "com-chien": 1, "com-dui-ga": 1, "com-suon": 1, "com-tam-dac-biet": 1, "com-tam-suon-cha-trung": 1, "goi-cuon": 1, "hu-tieu-ga": 1, "hu-tieu-my-tho": 1, "hu-tieu-nam-vang": 1, "pho-dac-biet": 1, "pho-ga": 1, "pho-tai-nam-bo-vien": 1, "pho-tai-nam": 1};
+  var zoomFor = function (m) { return m.img && HD[m.img] ? IMG + m.img + "-lg.jpg" : imgFor(m); };
   var activeCat = "all";
 
   /* ---------- signatures ---------- */
@@ -64,7 +67,7 @@
     if (m.tags && m.tags.indexOf("spicy") > -1) tags.push('<span class="tag spicy">' + t("menu.spicy") + "</span>");
     if (m.soldOut) tags.push('<span class="tag out">' + t("menu.out") + "</span>");
     return '<article class="dish' + (m.soldOut ? " is-out" : "") + '">' +
-      '<button type="button" class="dish-img" data-zoom="' + imgFor(m) + '" data-cap="' + esc(m.name) + '" aria-label="' + esc(m.name) + '"><img src="' + imgFor(m) + '" alt="" loading="lazy"></button>' +
+      '<button type="button" class="dish-img" data-zoom="' + zoomFor(m) + '" data-cap="' + esc(m.name) + '" aria-label="' + esc(m.name) + '"><img src="' + imgFor(m) + '" alt="" loading="lazy"></button>' +
       '<div class="dish-body">' +
         '<div class="dish-top">' + (m.no ? '<span class="dish-no">' + String(m.no).padStart(2, "0") + "</span>" : "") +
           "<h4>" + esc(m.name) + '</h4><span class="dish-price">' + P.money(m.price) + "</span></div>" +

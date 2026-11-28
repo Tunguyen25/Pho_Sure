@@ -627,3 +627,5 @@ p { margin: 0; }
   .adm-table.hist td:nth-child(6) { grid-area: status; justify-self: end; }
   .hist-q { max-width: none; }
 }
+/* Full-bleed dish photos (not cut-outs) in the light signature cards */
+.sig:not(.dark) .sig-img img { object-fit: cover; border-radius: 18px; }
