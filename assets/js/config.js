@@ -57,10 +57,12 @@ PhoSure.config = {
     instagram: "https://www.instagram.com/pho.sure.and.cafe/"
   },
 
+  // google = the restaurant's own Google Maps place (shared from Google Maps > Share).
   maps: {
-    google: "https://www.google.com/maps/search/?api=1&query=8822+Huebner+Rd+San+Antonio+TX+78245",
-    apple: "https://maps.apple.com/?address=8822+Huebner+Rd,San+Antonio,TX+78245&q=Pho+Sure+and+Cafe",
-    embed: "https://www.google.com/maps?q=8822+Huebner+Rd,+San+Antonio,+TX+78245&output=embed"
+    google: "https://maps.app.goo.gl/cKZJBUig3tqNmCFE6",
+    geo: { lat: 29.5237098, lng: -98.5989577 },
+    apple: "https://maps.apple.com/?ll=29.5237098,-98.5989577&q=Pho%20Sure%20and%20Cafe",
+    embed: "https://www.google.com/maps?q=29.5237098,-98.5989577&z=17&output=embed"
   },
 
   ordering: {

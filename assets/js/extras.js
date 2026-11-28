@@ -63,7 +63,8 @@
       "@context": "https://schema.org", "@type": "Restaurant", "@id": url + "#restaurant",
       name: C.name, url: url, image: [url + "assets/img/og.jpg"], servesCuisine: ["Vietnamese", "Pho"], priceRange: "$$",
       address: { "@type": "PostalAddress", streetAddress: a.street, addressLocality: a.city, addressRegion: a.region, postalCode: a.zip, addressCountry: a.country },
-      telephone: C.phone || undefined, hasMap: C.maps.google, openingHoursSpecification: hours,
+      telephone: C.phone || undefined, hasMap: C.maps.google,
+      geo: C.maps.geo ? { "@type": "GeoCoordinates", latitude: C.maps.geo.lat, longitude: C.maps.geo.lng } : undefined, openingHoursSpecification: hours,
       sameAs: [social.facebook, social.instagram].filter(Boolean), acceptsReservations: false,
       hasMenu: { "@type": "Menu", name: "Menu", url: url + "#menu", hasMenuSection: sections }
     };
