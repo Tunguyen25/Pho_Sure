@@ -19,7 +19,7 @@
       if (!m) return "";
       return '<article class="sig reveal' + (i === 1 ? " dark" : "") + '">' +
         '<div class="sig-img"><img src="' + imgFor(m) + '" alt="' + esc(m.name) + '" loading="lazy"></div>' +
-        '<span class="badge">' + (m.tags && m.tags.indexOf("spicy") > -1 ? "Cay nồng · Spicy" : "Món đặc biệt") + "</span>" +
+        '<span class="badge">' + t(m.tags && m.tags.indexOf("spicy") > -1 ? "sig.badgeSpicy" : "sig.badge") + "</span>" +
         "<h3>" + esc(m.name) + "</h3>" +
         '<p class="sig-en">' + esc(m.en) + "</p>" +
         '<p class="sig-desc">' + esc(m.desc[P.i18n.lang] || m.desc.en) + "</p>" +
@@ -45,17 +45,21 @@
       return P.menu.some(function (m) { return m.cat === c.id; });
     }));
     $("#menu-tabs").innerHTML = cats.map(function (c) {
-      var label = c.id === "all" ? c.vi : (P.i18n.lang === "vi" ? c.vi : c.vi + " · " + c.en);
+      var label = c.id === "all" ? c.vi : (P.i18n.lang === "vi" ? c.vi : c.en);
       return '<button type="button" role="tab" class="tab" id="tab-' + c.id + '" data-cat="' + c.id + '" aria-selected="' + (c.id === activeCat) + '">' + esc(label) + "</button>";
     }).join("");
   }
+
+  // "2 cuốn / 2 rolls" -> "2 rolls" in English, "2 cuốn" in Vietnamese.
+  function capText(c) { return typeof c === "string" ? c : (c[P.i18n.lang] || c.en); }
+  function qtyText(q) { var p = String(q).split(" / "); return p.length > 1 ? (P.i18n.lang === "vi" ? p[0] : p[1]) : q; }
 
   function renderMenu() {
     var html = P.categories.map(function (c) {
       var items = P.menu.filter(function (m) { return m.cat === c.id && !m.hidden; });
       if (!items.length) return "";
       return '<section class="menu-group" data-group="' + c.id + '"' + (activeCat !== "all" && activeCat !== c.id ? " hidden" : "") + ">" +
-        '<div class="group-head"><h3>' + esc(c.vi) + '</h3><span class="group-en">' + esc(c.en) + '</span><span class="rule"></span></div>' +
+        '<div class="group-head"><h3>' + esc(P.i18n.lang === "vi" ? c.vi : c.en) + "</h3>" + (P.i18n.lang === "vi" ? '<span class="group-en">' + esc(c.en) + "</span>" : "") + '<span class="rule"></span></div>' +
         '<div class="dish-grid">' + items.map(dishCard).join("") + "</div></section>";
     }).join("");
     $("#menu-groups").innerHTML = html;
@@ -71,7 +75,7 @@
       '<div class="dish-body">' +
         '<div class="dish-top">' + (m.no ? '<span class="dish-no">' + String(m.no).padStart(2, "0") + "</span>" : "") +
           "<h4>" + esc(m.name) + '</h4><span class="dish-price">' + P.money(m.price) + "</span></div>" +
-        '<p class="dish-en">' + esc(m.en) + (m.qty ? ' <span class="dish-qty">(' + esc(m.qty) + ")</span>" : "") + "</p>" +
+        '<p class="dish-en">' + esc(m.en) + (m.qty ? ' <span class="dish-qty">(' + esc(qtyText(m.qty)) + ")</span>" : "") + "</p>" +
         '<p class="dish-desc">' + esc(m.desc[P.i18n.lang] || m.desc.en) + "</p>" +
         (tags.length ? '<div class="dish-tags">' + tags.join("") + "</div>" : "") +
         '<div class="dish-actions">' + addBtn(m) + "</div>" +
@@ -91,25 +95,25 @@
 
   /* ---------- gallery ---------- */
   var gallery = [
-    { src: "poster-cover.jpg", cap: "Một tô phở nóng, trọn vị Việt", cls: "tall" },
+    { src: "poster-cover.jpg", cap: { en: "A hot bowl of pho, the true taste of Vietnam", vi: "Một tô phở nóng, trọn vị Việt" }, cls: "tall" },
     { src: "goi-cuon.jpg", cap: "Gỏi Cuốn Tôm" },
     { src: "bun-bo-hue.jpg", cap: "Bún Bò Huế" },
     { src: "menu-board.jpg", cap: "Our full menu board", cls: "wide" },
     { src: "com-tam-dac-biet.jpg", cap: "Cơm Tấm Đặc Biệt" },
     { src: "ca-ri-ga.jpg", cap: "Cà Ri Gà" },
-    { src: "poster-pho.jpg", cap: "Phở Bò & Gà", cls: "tall" },
+    { src: "poster-pho.jpg", cap: { en: "Beef & chicken pho", vi: "Phở Bò & Gà" }, cls: "tall" },
     { src: "canh-ga.jpg", cap: "Cánh Gà Chiên Nước Mắm" },
     { src: "bo-kho.jpg", cap: "Bò Kho" },
-    { src: "poster-hu-tieu.jpg", cap: "Hủ Tiếu & Bún Đặc Biệt", cls: "tall" },
+    { src: "poster-hu-tieu.jpg", cap: { en: "Hủ Tiếu & specialty noodle soups", vi: "Hủ Tiếu & Bún Đặc Biệt" }, cls: "tall" },
     { src: "cha-gio.jpg", cap: "Chả Giò" },
-    { src: "poster-com.jpg", cap: "Cơm & Bún", cls: "tall" },
+    { src: "poster-com.jpg", cap: { en: "Rice plates & vermicelli bowls", vi: "Cơm & Bún" }, cls: "tall" },
     { src: "pho-dac-biet.jpg", cap: "Phở Đặc Biệt" },
     { src: "hu-tieu-my-tho.jpg", cap: "Hủ Tiếu Mỹ Tho" },
     { src: "com-chien.jpg", cap: "Cơm Chiên Dương Châu" }
   ];
   function renderGallery() {
     $("#gallery-grid").innerHTML = gallery.map(function (g, i) {
-      return '<button type="button" class="g-item reveal ' + (g.cls || "") + '" data-gi="' + i + '" data-cap="' + esc(g.cap) + '" aria-label="' + esc(g.cap) + '"><img src="' + IMG + g.src + '" alt="" loading="lazy"></button>';
+      return '<button type="button" class="g-item reveal ' + (g.cls || "") + '" data-gi="' + i + '" data-cap="' + esc(capText(g.cap)) + '" aria-label="' + esc(capText(g.cap)) + '"><img src="' + IMG + g.src + '" alt="" loading="lazy"></button>';
     }).join("");
   }
 
@@ -365,7 +369,7 @@
       else if (el.hasAttribute("data-close-cart")) closeCart();
       else if (el.dataset.filterLink) { e.preventDefault(); selectCat(el.dataset.filterLink, true); }
       else if (el.dataset.zoom) openLb([{ src: el.dataset.zoom, cap: el.dataset.cap }], 0);
-      else if (el.dataset.gi) openLb(gallery.map(function (g) { return { src: IMG + g.src, cap: g.cap }; }), +el.dataset.gi);
+      else if (el.dataset.gi) openLb(gallery.map(function (g) { return { src: IMG + g.src, cap: capText(g.cap) }; }), +el.dataset.gi);
       else if (el.dataset.lang) P.i18n.set(el.dataset.lang);
     });
 
@@ -391,7 +395,7 @@
       P.cart.setNote(key, e.target.value);
       $$('.chip[data-key="' + key + '"]').forEach(function (c) { c.setAttribute("aria-pressed", String(chipOn(e.target.value, P.quickNotes[+c.dataset.chip]))); });
     });
-    document.addEventListener("lang:change", function () { renderAll(); P.i18n.apply(); });
+    document.addEventListener("lang:change", function () { renderAll(); renderGallery(); P.i18n.apply(); });
     ["auth:change", "settings:change", "menu:change"].forEach(function (ev) {
       document.addEventListener(ev, function () { renderAll(); applyOrderingUI(); prefill(); });
     });

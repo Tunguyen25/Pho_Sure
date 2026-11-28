@@ -38,23 +38,24 @@ PhoSure.strings = {
     "cta.order": "Order pickup", "cta.menu": "See the menu",
     "hero.eyebrow": "Vietnamese kitchen · San Antonio",
     "hero.lede": "Phở, hủ tiếu, bún bò Huế, cơm tấm and comforting Vietnamese plates, served hot on Huebner Road.",
-    "sig.eyebrow": "Món đặc biệt · House specials",
+    "sig.eyebrow": "House specials",
     "sig.title": "The dishes we're proudest of",
-    "menu.eyebrow": "Thực đơn · Menu",
-    "menu.title": "Chọn món của bạn",
+    "menu.eyebrow": "Menu",
+    "menu.title": "Pick your bowl",
     "menu.sub": "Numbers match our printed menu, so you can order by number at the counter.",
     "menu.note": "Prices in USD, before tax. Ask us about spice level and allergies.",
     "menu.all": "All",
+    "sig.badge": "House special", "sig.badgeSpicy": "Spicy", "hero.t1": "A hot bowl of pho,", "hero.t2": "the true taste of Vietnam.",
     "menu.add": "Add", "menu.added": "Added", "menu.out": "Sold out", "menu.spicy": "Spicy", "menu.signature": "House special",
-    "story.eyebrow": "Câu chuyện · Our story",
-    "story.title": "Comfort food from Saigon to Huế, ladled in San Antonio",
+    "story.eyebrow": "Our story",
+    "story.title": "Comfort food from Saigon to Hue, ladled in San Antonio",
     "story.p1": "Pho Sure and Cafe is a neighborhood Vietnamese kitchen on Huebner Road. We cook the dishes we grew up with: clear, aromatic phở, southern-style hủ tiếu, a spicy lemongrass bún bò Huế and smoky grilled cơm tấm.",
     "story.p2": "Every bowl comes with fresh herbs, lime and chili on the side, so you can season it the way you like it.",
     "v1.t": "Broth first", "v1.d": "Beef and pork broths cooked low and slow for a clean, deep flavor.",
     "v2.t": "Fresh herbs", "v2.d": "Basil, cilantro, bean sprouts and lime to finish your bowl.",
     "v3.t": "Made to order", "v3.d": "Grilled meats and egg rolls cooked when you order.",
-    "gallery.eyebrow": "Hình ảnh · Gallery", "gallery.title": "From our kitchen", "gallery.follow": "Follow us for daily specials",
-    "visit.eyebrow": "Ghé quán · Visit us", "visit.title": "Come in, sit down, we'll bring the bowl",
+    "gallery.eyebrow": "Gallery", "gallery.title": "From our kitchen", "gallery.follow": "Follow us for daily specials",
+    "visit.eyebrow": "Visit us", "visit.title": "Come in, sit down, we'll bring the bowl",
     "visit.address": "Address", "visit.hours": "Hours", "visit.phone": "Phone",
     "visit.google": "Directions (Google Maps)", "visit.apple": "Apple Maps",
     "visit.hoursSoon": "Opening hours coming soon. Message us on Facebook for today's hours.",
@@ -121,6 +122,7 @@ PhoSure.strings = {
     "menu.sub": "Số món trùng với menu in tại quán, bạn có thể gọi theo số ở quầy.",
     "menu.note": "Giá tính bằng USD, chưa gồm thuế. Hãy báo cho quán độ cay và dị ứng của bạn.",
     "menu.all": "Tất cả",
+    "sig.badge": "Món đặc biệt", "sig.badgeSpicy": "Cay nồng", "hero.t1": "Một tô phở nóng,", "hero.t2": "trọn vị Việt.",
     "menu.add": "Thêm", "menu.added": "Đã thêm", "menu.out": "Tạm hết", "menu.spicy": "Cay", "menu.signature": "Đặc biệt",
     "story.eyebrow": "Câu chuyện · Our story",
     "story.title": "Hương vị từ Sài Gòn đến Huế, giữa lòng San Antonio",
@@ -159,7 +161,7 @@ PhoSure.strings = {
 PhoSure.i18n = (function () {
   var KEY = "phosure.lang";
   var lang = "en";
-  try { lang = localStorage.getItem(KEY) || (navigator.language || "").toLowerCase().startsWith("vi") && "vi" || "en"; } catch (e) {}
+  try { lang = localStorage.getItem(KEY) || "en"; } catch (e) {}
 
   function t(key, vars) {
     var s = (PhoSure.strings[lang] && PhoSure.strings[lang][key]) || PhoSure.strings.en[key] || key;
