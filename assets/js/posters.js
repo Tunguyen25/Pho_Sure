@@ -60,9 +60,8 @@
       '<p class="pc-brand">Pho Sure and Cafe</p>' +
       '<h3 class="pc-title">' + esc(t("pc." + p.key)) + "</h3>" +
       '<p class="pc-sub">' + esc(t("pc." + p.key + "D")) + "</p>" +
-      '<div class="pc-hero"><span class="pc-ring" aria-hidden="true"></span>' +
-        '<img src="' + IMG + p.hero + '.jpg" srcset="' + IMG + p.hero + ".jpg 480w, " + IMG + p.hero + '-lg.jpg 1000w" sizes="(min-width: 900px) 300px, 60vw" alt="' + esc(hero.name || "") + '" draggable="false">' +
-        (p.steam ? '<svg class="pc-steam" viewBox="0 0 80 60" aria-hidden="true"><path d="M24 58c-6-10 6-14 0-26S30 12 24 2"/><path d="M40 58c-6-10 6-14 0-26S46 12 40 2"/><path d="M56 58c-6-10 6-14 0-26S62 12 56 2"/></svg>' : "") +
+      '<div class="pc-hero">' +
+        '<img src="' + IMG + p.hero + '-md.jpg" srcset="' + IMG + p.hero + "-md.jpg 720w, " + IMG + p.hero + '-lg.jpg 1400w" sizes="(min-width: 900px) 420px, 80vw" alt="' + esc(hero.name || "") + '" draggable="false" width="720" height="480">' +
       "</div>" +
       '<ul class="pc-list">' + rows + "</ul>" +
       '<a class="pc-cta" href="#menu" data-filter-link="' + p.cat + '">' + esc(t("pc.see")) + " →</a></div>";
