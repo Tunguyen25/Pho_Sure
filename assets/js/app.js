@@ -65,20 +65,25 @@
     $("#menu-groups").innerHTML = html;
   }
 
+  var mdFor = function (m) { return m.img && HD[m.img] ? IMG + m.img + "-md.jpg" : imgFor(m); };
   function dishCard(m) {
-    var tags = [];
+    var tags = [], c = P.categories.find(function (x) { return x.id === m.cat; }) || {};
     if (m.tags && m.tags.indexOf("signature") > -1) tags.push('<span class="tag">' + t("menu.signature") + "</span>");
     if (m.tags && m.tags.indexOf("spicy") > -1) tags.push('<span class="tag spicy">' + t("menu.spicy") + "</span>");
     if (m.soldOut) tags.push('<span class="tag out">' + t("menu.out") + "</span>");
+    var zoom = ' data-zoom="' + zoomFor(m) + '" data-cap="' + esc(m.name) + '"';
     return '<article class="dish' + (m.soldOut ? " is-out" : "") + '">' +
-      '<button type="button" class="dish-img" data-zoom="' + zoomFor(m) + '" data-cap="' + esc(m.name) + '" aria-label="' + esc(m.name) + '"><img src="' + imgFor(m) + '" alt="" loading="lazy"></button>' +
+      '<button type="button" class="dish-img"' + zoom + ' aria-label="' + esc(m.name) + '"><img src="' + mdFor(m) + '" alt="" loading="lazy" width="720" height="480"></button>' +
+      (m.no ? '<span class="dish-no">' + String(m.no).padStart(2, "0") + "</span>" : "") +
+      (tags.length ? '<div class="dish-tags">' + tags.join("") + "</div>" : "") +
       '<div class="dish-body">' +
-        '<div class="dish-top">' + (m.no ? '<span class="dish-no">' + String(m.no).padStart(2, "0") + "</span>" : "") +
-          "<h4>" + esc(m.name) + '</h4><span class="dish-price">' + P.money(m.price) + "</span></div>" +
-        '<p class="dish-en">' + esc(m.en) + (m.qty ? ' <span class="dish-qty">(' + esc(qtyText(m.qty)) + ")</span>" : "") + "</p>" +
+        '<p class="dish-cat">' + esc(P.i18n.lang === "vi" ? c.vi : c.en) + "</p>" +
+        "<h4>" + esc(m.name) + (m.qty ? ' <span class="dish-qty">(' + esc(qtyText(m.qty)) + ")</span>" : "") + "</h4>" +
+        '<p class="dish-en">' + esc(m.en) + "</p>" +
         '<p class="dish-desc">' + esc(m.desc[P.i18n.lang] || m.desc.en) + "</p>" +
-        (tags.length ? '<div class="dish-tags">' + tags.join("") + "</div>" : "") +
-        '<div class="dish-actions">' + addBtn(m) + "</div>" +
+        '<div class="dish-foot"><span class="dish-price">' + P.money(m.price) + "</span>" +
+          (addBtn(m) || '<button type="button" class="dish-go"' + zoom + ' aria-label="' + esc(t("menu.view") + " " + m.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>') +
+        "</div>" +
       "</div></article>";
   }
 
