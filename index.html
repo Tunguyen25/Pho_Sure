@@ -140,9 +140,12 @@
   <!-- STORY -->
   <section class="section story" id="story" aria-labelledby="story-title">
     <div class="wrap story-grid">
-      <figure class="story-photo reveal">
-        <img src="assets/img/table-spread.jpg" alt="Spring rolls, egg rolls, chicken wings, chicken curry and beef stew on a wooden table" loading="lazy">
-      </figure>
+      <div class="story-photo poster-carousel reveal" id="posters" role="region" aria-roledescription="carousel" aria-label="Posters" tabindex="0">
+        <div class="pc-viewport"><div class="pc-track"></div></div>
+        <button type="button" class="pc-nav pc-prev" aria-label="Previous poster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="pc-nav pc-next" aria-label="Next poster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="pc-dots"></div>
+      </div>
       <div class="story-copy reveal">
         <p class="eyebrow" data-i18n="story.eyebrow">Câu chuyện · Our story</p>
         <h2 id="story-title" data-i18n="story.title">Comfort food from Saigon to Huế, ladled in San Antonio</h2>
@@ -364,6 +367,7 @@
 <script src="assets/js/backend.js"></script>
 <script src="assets/js/cart.js"></script>
 <script src="assets/js/payments.js"></script>
+<script src="assets/js/posters.js"></script>
 <script src="assets/js/admin-stats.js"></script>
 <script src="assets/js/accounts.js"></script>
 <script src="assets/js/app.js"></script>
