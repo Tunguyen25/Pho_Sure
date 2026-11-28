@@ -17,8 +17,8 @@
     $("#sig-grid").innerHTML = picks.map(function (id, i) {
       var m = P.menu.find(function (x) { return x.id === id; });
       if (!m) return "";
-      return '<article class="sig reveal' + (i === 1 ? " dark" : "") + '">' +
-        '<div class="sig-img"><img src="' + imgFor(m) + '" alt="' + esc(m.name) + '" loading="lazy"></div>' +
+      return '<article class="sig reveal">' +
+        '<div class="sig-img"><img src="' + zoomFor(m) + '" alt="' + esc(m.name) + '" loading="lazy"></div>' +
         '<span class="badge">' + t(m.tags && m.tags.indexOf("spicy") > -1 ? "sig.badgeSpicy" : "sig.badge") + "</span>" +
         "<h3>" + esc(m.name) + "</h3>" +
         '<p class="sig-en">' + esc(m.en) + "</p>" +
