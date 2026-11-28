@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var imgFor = function (m) { return m.img ? IMG + m.img + ".jpg" : IMG + "hero-pho.jpg"; };
   // Dishes that also have a large original photo (name-lg.jpg) for the zoom view.
-  var HD = {"banh-canh-ga": 1, "banh-canh-gio-heo": 1, "bo-kho": 1, "bun-thit-nuong": 1, "bun-tom-thit-nuong": 1, "ca-ri-ga": 1, "canh-ga": 1, "cha-gio": 1, "com-chien": 1, "com-dui-ga": 1, "com-suon": 1, "com-tam-dac-biet": 1, "com-tam-suon-cha-trung": 1, "goi-cuon": 1, "hu-tieu-ga": 1, "hu-tieu-my-tho": 1, "hu-tieu-nam-vang": 1, "pho-dac-biet": 1, "pho-ga": 1, "pho-tai-nam-bo-vien": 1, "pho-tai-nam": 1};
+  var HD = {"banh-canh-ga": 1, "banh-canh-gio-heo": 1, "bo-kho": 1, "bun-thit-nuong": 1, "bun-tom-thit-nuong": 1, "ca-ri-ga": 1, "canh-ga": 1, "cha-gio": 1, "com-chien": 1, "com-dui-ga": 1, "com-suon": 1, "com-tam-dac-biet": 1, "com-tam-suon-cha-trung": 1, "goi-cuon": 1, "hu-tieu-ga": 1, "hu-tieu-my-tho": 1, "hu-tieu-nam-vang": 1, "pho-bo-vien": 1, "pho-dac-biet": 1, "pho-ga": 1, "pho-tai": 1, "pho-tai-nam-bo-vien": 1, "pho-tai-nam": 1};
   var zoomFor = function (m) { return m.img && HD[m.img] ? IMG + m.img + "-lg.jpg" : imgFor(m); };
   var activeCat = "all";
 
@@ -120,7 +120,19 @@
     $("#lightbox").hidden = false; showLb(); $("#lb-close").focus();
     $("#lb-prev").hidden = $("#lb-next").hidden = list.length < 2;
   }
-  function showLb() { var it = lb.list[lb.i]; $("#lb-img").src = it.src; $("#lb-img").alt = it.cap; $("#lb-cap").textContent = it.cap; }
+  // Every photo opens at the same comfortable size (small ones are scaled up, big ones fit the screen).
+  function sizeLb() {
+    var img = $("#lb-img"), nw = img.naturalWidth, nh = img.naturalHeight; if (!nw || !nh) return;
+    var box = Math.min(760, window.innerWidth - (window.innerWidth < 600 ? 40 : 160), window.innerHeight * 0.78);
+    var k = Math.min(box / nw, box / nh);
+    img.style.width = Math.round(nw * k) + "px"; img.style.height = Math.round(nh * k) + "px";
+  }
+  function showLb() {
+    var it = lb.list[lb.i], img = $("#lb-img");
+    img.style.width = img.style.height = ""; img.onload = sizeLb;
+    img.src = it.src; img.alt = it.cap; $("#lb-cap").textContent = it.cap;
+    if (img.complete) sizeLb();
+  }
   function stepLb(d) { lb.i = (lb.i + d + lb.list.length) % lb.list.length; showLb(); }
   function closeLb() { $("#lightbox").hidden = true; if (lb.last) lb.last.focus(); }
 
@@ -386,6 +398,7 @@
 
     var header = $(".site-header");
     window.addEventListener("scroll", function () { header.classList.toggle("scrolled", window.scrollY > 8); }, { passive: true });
+    window.addEventListener("resize", function () { if (!$("#lightbox").hidden) sizeLb(); });
 
     // Pull live prices from Google Sheets (if configured) and re-render.
     P.sheetSync.load().then(function (n) { if (n) { P.applyMenuOverrides(); renderAll(); } });

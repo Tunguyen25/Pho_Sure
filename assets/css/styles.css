@@ -629,3 +629,9 @@ p { margin: 0; }
 }
 /* Full-bleed dish photos (not cut-outs) in the light signature cards */
 .sig:not(.dark) .sig-img img { object-fit: cover; border-radius: 18px; }
+
+/* Lightbox: photo always in the middle column (prev/next may be hidden), shown at a steady size */
+.lightbox .lb-prev { grid-column: 1; }
+.lightbox figure { grid-column: 2; grid-row: 1; }
+.lightbox .lb-next { grid-column: 3; }
+.lightbox img { object-fit: contain; background: var(--cream); }
