@@ -23,6 +23,18 @@ PhoSure.config = {
     label: { en: "Grand opening mid–late December 2026", vi: "Khai trương giữa – cuối tháng 12/2026" }
   },
 
+  // Thin announcement bar above the header. The text comes from "opening" above:
+  // while status is "soon" it shows the grand-opening label, after that "Now open".
+  // newOwner: set to true on the day the new owner takes over to add "Under new ownership".
+  announcement: {
+    show: true,
+    newOwner: false,
+    newOwnerText: { en: "Under new ownership", vi: "Chủ mới tiếp quản" }
+  },
+
+  // Public address of the site, used for link previews and Google. Change it if you add your own domain.
+  siteUrl: "https://tunguyen25.github.io/Pho_Sure/",
+
   // Opening hours. 0 = Sunday ... 6 = Saturday, 24h "HH:MM", null = closed.
   hours: {
     0: null,

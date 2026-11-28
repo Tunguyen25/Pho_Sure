@@ -72,3 +72,8 @@ Hiện tại `payments.provider = "demo"`: khách thấy toàn bộ quy trình �
 - Đơn đã hủy hoặc chưa thanh toán không được tính vào doanh thu.
 - Mỗi lần mở tab Doanh thu, web đọc các đơn trong kỳ đang xem và kỳ trước đó (mỗi đơn = 1 lượt đọc Firestore). Gói miễn phí cho 50.000 lượt đọc/ngày, đủ dùng lúc đầu. Khi quán đông, nên chuyển sang bảng tổng hợp theo ngày bằng Cloud Functions.
 - Bản demo (`?demo=1`) có nút **Tạo dữ liệu mẫu** để xem thử biểu đồ.
+
+## Announcement bar, link previews and Google data
+- The gold bar at the top reads its text from `opening` in `assets/js/config.js`. On the day the new owner takes over, set `announcement.newOwner: true` to add "Under new ownership". After the grand opening, set `opening.status: "open"` and the bar switches to "Now open".
+- Link previews (Facebook, Messenger, Zalo, iMessage) use `assets/img/og.jpg`. If you move to your own domain, change `siteUrl` in config.js and the `og:`/`canonical` URLs in `index.html`.
+- Google structured data (restaurant, hours, menu with prices) lives in `index.html`. After editing `config.js` or `menu-data.js`, run `node tools/build-seo.js`. Price changes made in the admin panel also update it live on the page.

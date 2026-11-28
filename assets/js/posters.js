@@ -30,7 +30,7 @@
   });
 
   var POSTERS = [
-    { photo: "table-spread.jpg" },
+    { photo: "table-spread.webp" },
     { key: "pho", cat: "pho", hero: "pho-dac-biet", dishes: ["pho-dac-biet", "pho-tai-nam-bo-vien", "pho-ga"], steam: true },
     { key: "noodle", cat: "hu-tieu", hero: "hu-tieu-nam-vang", dishes: ["bun-bo-hue", "hu-tieu-nam-vang", "banh-canh-gio-heo"], steam: true },
     { key: "rice", cat: "com", hero: "com-tam-dac-biet", dishes: ["com-tam-dac-biet", "com-tam-suon-cha-trung", "com-dui-ga"] },
@@ -61,7 +61,7 @@
       '<h3 class="pc-title">' + esc(t("pc." + p.key)) + "</h3>" +
       '<p class="pc-sub">' + esc(t("pc." + p.key + "D")) + "</p>" +
       '<div class="pc-hero">' +
-        '<img src="' + IMG + p.hero + '-md.jpg" srcset="' + IMG + p.hero + "-md.jpg 720w, " + IMG + p.hero + '-lg.jpg 1400w" sizes="(min-width: 900px) 420px, 80vw" alt="' + esc(hero.name || "") + '" draggable="false" width="720" height="480">' +
+        '<img src="' + IMG + p.hero + '-md.webp" srcset="' + IMG + p.hero + "-md.webp 720w, " + IMG + p.hero + '-lg.webp 1400w" sizes="(min-width: 900px) 420px, 80vw" alt="' + esc(hero.name || "") + '" draggable="false" width="720" height="480">' +
       "</div>" +
       '<ul class="pc-list">' + rows + "</ul>" +
       '<a class="pc-cta" href="#menu" data-filter-link="' + p.cat + '">' + esc(t("pc.see")) + " →</a></div>";

@@ -5,10 +5,10 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var IMG = "assets/img/";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  var imgFor = function (m) { return m.img ? IMG + m.img + ".jpg" : IMG + "hero-pho.jpg"; };
-  // Dishes that also have a large original photo (name-lg.jpg) for the zoom view.
+  var imgFor = function (m) { return m.img ? IMG + m.img + ".webp" : IMG + "hero-pho.webp"; };
+  // Dishes that also have a large original photo (name-lg.webp) for the zoom view.
   var HD = {"banh-canh-ga": 1, "banh-canh-gio-heo": 1, "bo-kho": 1, "bun-bo-hue": 1, "bun-thit-nuong": 1, "bun-tom-thit-nuong": 1, "ca-ri-ga": 1, "canh-ga": 1, "cha-gio": 1, "com-chien": 1, "com-dui-ga": 1, "com-suon": 1, "com-tam-dac-biet": 1, "com-tam-suon-cha-trung": 1, "goi-cuon": 1, "hu-tieu-ga": 1, "hu-tieu-my-tho": 1, "hu-tieu-nam-vang": 1, "pho-bo-vien": 1, "pho-dac-biet": 1, "pho-ga": 1, "pho-tai": 1, "pho-tai-nam-bo-vien": 1, "pho-tai-nam": 1};
-  var zoomFor = function (m) { return m.img && HD[m.img] ? IMG + m.img + "-lg.jpg" : imgFor(m); };
+  var zoomFor = function (m) { return m.img && HD[m.img] ? IMG + m.img + "-lg.webp" : imgFor(m); };
   var activeCat = "all";
 
   /* ---------- signatures ---------- */
@@ -65,7 +65,7 @@
     $("#menu-groups").innerHTML = html;
   }
 
-  var mdFor = function (m) { return m.img && HD[m.img] ? IMG + m.img + "-md.jpg" : imgFor(m); };
+  var mdFor = function (m) { return m.img && HD[m.img] ? IMG + m.img + "-md.webp" : imgFor(m); };
   function dishCard(m) {
     var tags = [], c = P.categories.find(function (x) { return x.id === m.cat; }) || {};
     if (m.tags && m.tags.indexOf("signature") > -1) tags.push('<span class="tag">' + t("menu.signature") + "</span>");
@@ -100,21 +100,21 @@
 
   /* ---------- gallery ---------- */
   var gallery = [
-    { src: "poster-cover.jpg", cap: { en: "A hot bowl of pho, the true taste of Vietnam", vi: "Một tô phở nóng, trọn vị Việt" }, cls: "tall" },
-    { src: "goi-cuon.jpg", cap: "Gỏi Cuốn Tôm" },
-    { src: "bun-bo-hue.jpg", cap: "Bún Bò Huế" },
-    { src: "menu-board.jpg", cap: "Our full menu board", cls: "wide" },
-    { src: "com-tam-dac-biet.jpg", cap: "Cơm Tấm Đặc Biệt" },
-    { src: "ca-ri-ga.jpg", cap: "Cà Ri Gà" },
-    { src: "poster-pho.jpg", cap: { en: "Beef & chicken pho", vi: "Phở Bò & Gà" }, cls: "tall" },
-    { src: "canh-ga.jpg", cap: "Cánh Gà Chiên Nước Mắm" },
-    { src: "bo-kho.jpg", cap: "Bò Kho" },
-    { src: "poster-hu-tieu.jpg", cap: { en: "Hủ Tiếu & specialty noodle soups", vi: "Hủ Tiếu & Bún Đặc Biệt" }, cls: "tall" },
-    { src: "cha-gio.jpg", cap: "Chả Giò" },
-    { src: "poster-com.jpg", cap: { en: "Rice plates & vermicelli bowls", vi: "Cơm & Bún" }, cls: "tall" },
-    { src: "pho-dac-biet.jpg", cap: "Phở Đặc Biệt" },
-    { src: "hu-tieu-my-tho.jpg", cap: "Hủ Tiếu Mỹ Tho" },
-    { src: "com-chien.jpg", cap: "Cơm Chiên Dương Châu" }
+    { src: "poster-cover.webp", cap: { en: "A hot bowl of pho, the true taste of Vietnam", vi: "Một tô phở nóng, trọn vị Việt" }, cls: "tall" },
+    { src: "goi-cuon.webp", cap: "Gỏi Cuốn Tôm" },
+    { src: "bun-bo-hue.webp", cap: "Bún Bò Huế" },
+    { src: "menu-board.webp", cap: "Our full menu board", cls: "wide" },
+    { src: "com-tam-dac-biet.webp", cap: "Cơm Tấm Đặc Biệt" },
+    { src: "ca-ri-ga.webp", cap: "Cà Ri Gà" },
+    { src: "poster-pho.webp", cap: { en: "Beef & chicken pho", vi: "Phở Bò & Gà" }, cls: "tall" },
+    { src: "canh-ga.webp", cap: "Cánh Gà Chiên Nước Mắm" },
+    { src: "bo-kho.webp", cap: "Bò Kho" },
+    { src: "poster-hu-tieu.webp", cap: { en: "Hủ Tiếu & specialty noodle soups", vi: "Hủ Tiếu & Bún Đặc Biệt" }, cls: "tall" },
+    { src: "cha-gio.webp", cap: "Chả Giò" },
+    { src: "poster-com.webp", cap: { en: "Rice plates & vermicelli bowls", vi: "Cơm & Bún" }, cls: "tall" },
+    { src: "pho-dac-biet.webp", cap: "Phở Đặc Biệt" },
+    { src: "hu-tieu-my-tho.webp", cap: "Hủ Tiếu Mỹ Tho" },
+    { src: "com-chien.webp", cap: "Cơm Chiên Dương Châu" }
   ];
   function renderGallery() {
     $("#gallery-grid").innerHTML = gallery.map(function (g, i) {
